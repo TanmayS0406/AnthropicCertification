@@ -1,0 +1,30 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+publish/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userprefs
+
+# Local data and secrets
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+appsettings.*.local.json
+secrets.json
+
+# Logs and OS files
+*.log
+Thumbs.db
+.DS_Store
+
+# Tooling
+node_modules/
+TestResults/

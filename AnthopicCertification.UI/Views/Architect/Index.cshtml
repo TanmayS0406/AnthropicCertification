@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "Architect Foundation";
+}
+
+<h1 class="h3 mb-1">Architect Foundation samples</h1>
+<p class="text-muted">
+    Runnable samples for the course topics, built with .NET and Microsoft Agent Framework. They run on your signed-in Claude
+    account with the model chosen in the nav bar, so each run counts against your Claude usage. Open a section, edit the input, press Run.
+</p>
+
+<details class="border rounded p-3 mb-3 small">
+    <summary class="fw-semibold">How a request flows behind the scenes</summary>
+    <p class="text-muted mt-2 mb-2">
+        Every sample takes the same path. After a run, the <b>Behind the scenes</b> panel lists what happened at each layer, in order,
+        using the same colours as this diagram.
+    </p>
+    <div class="d-flex flex-wrap align-items-stretch gap-2 mb-3">
+        <div class="flow-box border rounded p-2">
+            <span class="badge text-bg-secondary">app</span>
+            <div class="mt-1"><b>Sample + controller</b></div>
+            <div class="text-muted">Your input goes to the API; the sample's C# delegate starts.</div>
+        </div>
+        <div class="align-self-center">→</div>
+        <div class="flow-box border rounded p-2">
+            <span class="badge text-bg-primary">agent</span>
+            <div class="mt-1"><b>ChatClientAgent</b></div>
+            <div class="text-muted">Microsoft Agent Framework: instructions, tools and history become chat messages.</div>
+        </div>
+        <div class="align-self-center">→</div>
+        <div class="flow-box border rounded p-2">
+            <span class="badge text-bg-warning">tools</span>
+            <div class="mt-1"><b>Tool loop</b></div>
+            <div class="text-muted">If Claude asks for a tool, your .NET function runs here and the result is sent back.</div>
+        </div>
+        <div class="align-self-center">→</div>
+        <div class="flow-box border rounded p-2">
+            <span class="badge text-bg-info">model</span>
+            <div class="mt-1"><b>Chat client</b></div>
+            <div class="text-muted">One round trip to Claude. Claude is stateless, so the whole conversation is sent each time.</div>
+        </div>
+        <div class="align-self-center">→</div>
+        <div class="flow-box border rounded p-2">
+            <span class="badge text-bg-dark">cli</span>
+            <div class="mt-1"><b>claude process</b></div>
+            <div class="text-muted">The prompt goes in on stdin, JSON comes out, and the CLI talks to Anthropic with your sign-in.</div>
+        </div>
+    </div>
+    <p class="text-muted mb-0">
+        The loop repeats until Claude replies with text instead of a tool request: <i>model call → tool runs → model call with the tool results → ... → final text</i>.
+        That is why a question that needs two dependent tools shows three model calls.
+    </p>
+</details>
+
+<div id="samples" class="accordion mb-4">
+    <div class="text-muted">Loading samples...</div>
+</div>
+
+@section Scripts {
+    <script src="~/js/samples.js" asp-append-version="true"></script>
+}

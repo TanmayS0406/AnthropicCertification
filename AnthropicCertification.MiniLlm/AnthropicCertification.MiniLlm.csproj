@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- TorchSharp: open-source .NET bindings for libtorch (the engine under PyTorch). Gives us tensors, autograd and the Adam optimiser. -->
+    <PackageReference Include="TorchSharp-cpu" Version="0.102.7" />
+  </ItemGroup>
+
+</Project>

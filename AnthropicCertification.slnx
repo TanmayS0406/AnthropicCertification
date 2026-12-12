@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AnthopicCertification.UI/AnthopicCertification.UI.csproj" />
+  <Project Path="AnthropicCertification.API/AnthropicCertification.API.csproj" />
+  <Project Path="AnthropicCertification.MiniLlm/AnthropicCertification.MiniLlm.csproj" />
+  <Project Path="AnthropicCertification/AnthropicCertification.AppHost.csproj" />
+</Solution>

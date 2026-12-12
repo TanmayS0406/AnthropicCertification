@@ -1,0 +1,11 @@
+@AnthropicCertification.API_HostAddress = http://localhost:5291
+
+GET {{AnthropicCertification.API_HostAddress}}/swagger/v1/swagger.json
+Accept: application/json
+
+###
+
+GET {{AnthropicCertification.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

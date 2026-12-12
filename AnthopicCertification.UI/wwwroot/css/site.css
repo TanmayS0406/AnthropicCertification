@@ -1,0 +1,448 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.navbar-light .navbar-brand:focus-visible, .navbar-light .navbar-nav .nav-link:focus-visible {
+  outline: 2px solid #212529;
+  outline-offset: 2px;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+/* Nav bar: Claude model drop-down */
+.claude-model-select {
+  width: auto;
+  min-width: 7.5rem;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* Architect samples: "behind the scenes" trace */
+.trace-row summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.trace-row summary::-webkit-details-marker {
+  display: none;
+}
+
+.trace-row .trace-caret {
+  display: inline-block;
+  width: 0.8rem;
+  transition: transform 0.1s;
+}
+
+.trace-row[open] > summary .trace-caret {
+  transform: rotate(90deg);
+}
+
+.trace-detail {
+  white-space: pre-wrap;
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.flow-box {
+  min-width: 9rem;
+}
+
+/* LLM chat page */
+.chat-log {
+  height: 55vh;
+  min-height: 16rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-user {
+  background: #212529;
+  color: #fff;
+}
+
+.chat-assistant {
+  background: #f1f3f5;
+  border: 1px solid #dee2e6;
+}
+
+.chat-meta {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #6c757d;
+}
+
+/* LLM page: "Build your own LLM" lab. Chart colours are the validated reference palette (slot 1 blue, slot 2 orange). */
+.lab-viz {
+  --viz-train: #2a78d6;
+  --viz-val: #eb6834;
+  --viz-ink: #0b0b0b;
+  --viz-ink-2: #52514e;
+  --viz-muted: #898781;
+  --viz-grid: #e1e0d9;
+  --viz-axis: #c3c2b7;
+  --viz-surface: #fcfcfb;
+}
+
+.lab-step-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lab-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: #212529;
+  color: #fff;
+  font-size: 0.9rem;
+  flex: none;
+}
+
+.lab-pre {
+  background: #f8f9fa;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 18rem;
+  overflow: auto;
+}
+
+.lab-code summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.lab-kinds {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.lab-kind {
+  cursor: pointer;
+  background: #fff;
+}
+
+.lab-kind:has(input:checked) {
+  border-color: #212529 !important;
+  box-shadow: 0 0 0 1px #212529;
+}
+
+.lab-loop {
+  padding-left: 1.25rem;
+}
+
+.lab-scroll {
+  overflow: auto;
+  max-height: 22rem;
+}
+
+/* Token chips: a character with its id underneath */
+.lab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.lab-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 1.9rem;
+  padding: 0.1rem 0.3rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.3rem;
+  background: #fff;
+  line-height: 1.2;
+}
+
+.lab-chip b {
+  font-family: var(--bs-font-monospace);
+  font-weight: 600;
+  color: var(--viz-ink);
+}
+
+.lab-chip i {
+  font-style: normal;
+  font-size: 0.7rem;
+  color: var(--viz-ink-2);
+}
+
+.lab-chip-unknown {
+  border-style: dashed;
+  background: #f8f9fa;
+}
+
+/* Metric tiles */
+.lab-metrics {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+
+.lab-metric {
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  background: #fff;
+}
+
+.lab-metric-label {
+  font-size: 0.75rem;
+  color: var(--viz-ink-2);
+}
+
+.lab-metric-value {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--viz-ink);
+}
+
+.lab-metric-hint {
+  font-size: 0.7rem;
+  color: var(--viz-muted);
+}
+
+/* Loss chart */
+.lab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: var(--viz-ink-2);
+}
+
+.lab-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.lab-key i {
+  display: inline-block;
+  width: 1.1rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--c);
+}
+
+.lab-chart-wrap {
+  position: relative;
+  background: var(--viz-surface);
+  border: 1px solid #ecebe6;
+  border-radius: 0.5rem;
+}
+
+.lab-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 12px;
+  touch-action: pan-y; /* the page can still be scrolled with a finger on the chart */
+}
+
+.lab-chart:focus-visible {
+  outline: 2px solid #212529;
+  outline-offset: 2px;
+}
+
+.lab-chart text {
+  fill: var(--viz-ink-2);
+}
+
+.lab-chart .lab-axis-text {
+  fill: var(--viz-muted);
+}
+
+/* Next-letter bars: thin, 4px rounded data end, square at the baseline, value at the tip */
+.lab-bars {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.lab-bar-row {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lab-bar-label {
+  font-family: var(--bs-font-monospace);
+  font-weight: 600;
+  text-align: center;
+  border: 1px solid #dee2e6;
+  border-radius: 0.3rem;
+  background: #fff;
+  color: var(--viz-ink);
+}
+
+.lab-bar-track {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lab-bar {
+  height: 14px;
+  min-width: 2px;
+  background: var(--viz-train);
+  border-radius: 0 4px 4px 0;
+}
+
+.lab-bar-value {
+  font-size: 0.8rem;
+  color: var(--viz-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Heat map of "which letter follows which" and the attention strip: one-hue (blue) ramp, light = unlikely */
+.lab-table {
+  display: grid;
+  max-width: 100%;
+  overflow: auto;
+  gap: 1px;
+  background: var(--viz-surface);
+  font-size: 0.65rem;
+  width: max-content;
+}
+
+.lab-table .cell {
+  width: 15px;
+  height: 15px;
+  border-radius: 2px;
+}
+
+.lab-table .cell:hover {
+  outline: 2px solid var(--viz-ink);
+  outline-offset: -1px;
+}
+
+.lab-table .head {
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
+  text-align: center;
+  font-family: var(--bs-font-monospace);
+  color: var(--viz-ink-2);
+}
+
+.lab-attn-select {
+  width: auto;
+}
+
+.lab-attn-chip {
+  display: inline-block;
+  min-width: 1.2rem;
+  padding: 0.1rem 0.25rem;
+  text-align: center;
+  border-radius: 0.25rem;
+  font-family: var(--bs-font-monospace);
+  border: 1px solid #ecebe6;
+}
+
+/* What it writes while learning */
+.lab-samples {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 26rem;
+  overflow: auto;
+}
+
+.lab-sample {
+  border-left: 3px solid #dee2e6;
+  padding-left: 0.6rem;
+}
+
+.lab-sample-head {
+  font-size: 0.75rem;
+  color: var(--viz-ink-2);
+}
+
+.lab-sample pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+
+.lab-output .lab-prompt {
+  font-weight: 700;
+  background: #e7f0fb;
+}
+
+/* Tooltip shared by the chart, the heat map and the attention strip */
+.lab-tip {
+  position: fixed;
+  z-index: 1080;
+  max-width: 18rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgba(11, 11, 11, 0.1);
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.12);
+  font-size: 0.8rem;
+  color: var(--viz-ink-2);
+  pointer-events: none;
+}
+
+.lab-tip strong {
+  color: var(--viz-ink);
+}
+
+.lab-tip .row-key {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lab-tip .row-key i {
+  display: inline-block;
+  width: 0.9rem;
+  height: 2px;
+  background: var(--c);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-bar {
+    transition: width 0.25s ease-out;
+  }
+}

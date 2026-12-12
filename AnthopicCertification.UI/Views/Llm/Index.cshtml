@@ -1,0 +1,398 @@
+@{
+    ViewData["Title"] = "LLM";
+}
+
+<h1 class="h3 mb-3">LLM</h1>
+
+<ul class="nav nav-tabs mb-3" id="llm-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-lab" data-bs-toggle="tab" data-bs-target="#pane-lab" type="button" role="tab" aria-controls="pane-lab" aria-selected="true">Build your own LLM</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-chat" data-bs-toggle="tab" data-bs-target="#pane-chat" type="button" role="tab" aria-controls="pane-chat" aria-selected="false">Chat with Claude</button>
+    </li>
+</ul>
+
+<div class="tab-content">
+
+    @* ===================================================== BUILD YOUR OWN LLM ===================================================== *@
+    <div class="tab-pane fade show active" id="pane-lab" role="tabpanel" aria-labelledby="tab-lab" tabindex="0">
+        <div class="lab lab-viz">
+
+            <section class="lab-intro border rounded p-3 mb-3">
+                <h2 class="h5">What is an LLM, really?</h2>
+                <p class="mb-2">
+                    A large language model plays <strong>one game</strong>: <em>"given the text so far, guess the next piece of text."</em>
+                    It does not look anything up. It has a huge table of learned numbers that turns the text so far into a
+                    probability for every possible next piece. To write a paragraph it plays the game again and again, each time adding its pick to the text.
+                </p>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2" aria-label="The loop an LLM runs">
+                    <span class="flow-box border rounded px-2 py-1 text-center small">Text so far<br /><code>the cat sat on the</code></span>
+                    <span aria-hidden="true">&rarr;</span>
+                    <span class="flow-box border rounded px-2 py-1 text-center small">Cut into tokens<br /><code>22 10 7 1 5 3 22 ...</code></span>
+                    <span aria-hidden="true">&rarr;</span>
+                    <span class="flow-box border rounded px-2 py-1 text-center small">Model (numbers)<br /><code>the learned part</code></span>
+                    <span aria-hidden="true">&rarr;</span>
+                    <span class="flow-box border rounded px-2 py-1 text-center small">Odds for the next token<br /><code>m 40% &middot; h 12% ...</code></span>
+                    <span aria-hidden="true">&rarr;</span>
+                    <span class="flow-box border rounded px-2 py-1 text-center small">Pick one, add it,<br />repeat</span>
+                </div>
+                <p class="mb-0 small text-muted">
+                    Big LLMs do exactly this with bigger tokens (pieces of words), far more numbers and far more text.
+                    Here you will build a small one yourself, watch it go from random gibberish to writing sentences, and test it.
+                    It is real training with real maths, written in C# on <a href="https://github.com/dotnet/TorchSharp" target="_blank" rel="noopener noreferrer">TorchSharp</a>
+                    (the open-source .NET binding of libtorch, the engine under PyTorch), and runs on this computer's CPU with no Claude calls.
+                </p>
+            </section>
+
+            @* ---------------------------------------------------- Step 1 ---------------------------------------------------- *@
+            <section class="lab-step card mb-3" id="step-data" aria-labelledby="step-data-title">
+                <div class="card-body">
+                    <h2 class="h5 lab-step-title" id="step-data-title"><span class="lab-num">1</span> Pick what it reads</h2>
+                    <p>
+                        A model only knows what it has read. Everything it will ever "know" comes from this text. 10% of the text is locked away and
+                        <strong>never learned from</strong>; it is the exam paper we use at the end to see whether the model learned something real.
+                    </p>
+                    <fieldset class="mb-2">
+                        <legend class="visually-hidden">Training text</legend>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="lab-source" id="lab-source-tiny" value="tiny-world" checked />
+                            <label class="form-check-label" for="lab-source-tiny">
+                                <strong>Tiny world</strong> (built in) &ndash; 3,000 short lines about ten animals. Some lines are <em>facts</em>
+                                ("the cat lives in the house.") and some are random little stories, so we can quiz the model on the facts later.
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="lab-source" id="lab-source-custom" value="custom" />
+                            <label class="form-check-label" for="lab-source-custom"><strong>My own text</strong> &ndash; paste 2,000 to 200,000 characters (mostly plain text).</label>
+                        </div>
+                    </fieldset>
+                    <div id="lab-custom-wrap" hidden class="mb-2">
+                        <label for="lab-custom-text" class="visually-hidden">Your text</label>
+                        <textarea id="lab-custom-text" class="form-control form-control-sm" rows="5" maxlength="250000" placeholder="Paste text here..."></textarea>
+                        <div class="form-text">Small texts train fast but give a model that mostly memorises them.</div>
+                    </div>
+                    <button id="lab-load" type="button" class="btn btn-dark btn-sm">Load text</button>
+                    <div id="lab-data-msg" class="lab-msg small text-danger mt-2" role="alert"></div>
+
+                    <div id="lab-data-result" hidden class="mt-3">
+                        <div id="lab-data-stats" class="d-flex flex-wrap gap-3 small mb-2"></div>
+                        <div class="small text-muted mb-1">The first lines of the text:</div>
+                        <pre id="lab-data-preview" class="lab-pre small border rounded p-2 mb-0"></pre>
+                    </div>
+
+                    <details class="lab-code mt-3">
+                        <summary>Show the code <span class="text-muted">(TextData.cs)</span></summary>
+                        <pre class="lab-pre small border rounded p-2 mb-0"><code>// 90% to learn from, 10% held back for the exam
+var ids = tokenizer.Encode(text);
+var split = ids.Length - ids.Length / 10;
+train = ids[..split];        // the model learns from this
+validation = ids[split..];   // the model never learns from this</code></pre>
+                    </details>
+                </div>
+            </section>
+
+            @* ---------------------------------------------------- Step 2 ---------------------------------------------------- *@
+            <section class="lab-step card mb-3" id="step-tokens" aria-labelledby="step-tokens-title" hidden>
+                <div class="card-body">
+                    <h2 class="h5 lab-step-title" id="step-tokens-title"><span class="lab-num">2</span> Turn text into numbers (tokens)</h2>
+                    <p>
+                        Computers cannot do maths on letters, so every distinct piece of text gets a number, its <strong>token id</strong>.
+                        The simplest scheme is one token per character. Real LLMs use bigger pieces such as <code>learn</code> + <code>ing</code>, so a sentence takes fewer steps, but the idea is identical.
+                        This text uses <strong id="lab-vocab-count">0</strong> different characters (the model's whole "alphabet"):
+                    </p>
+                    <div id="lab-vocab" class="lab-chips mb-3" aria-label="Every token and its id"></div>
+
+                    <label for="lab-tok-input" class="form-label small mb-1">Try it: type something and see the numbers the model would receive</label>
+                    <input id="lab-tok-input" class="form-control form-control-sm mb-2" type="text" maxlength="200" autocomplete="off" spellcheck="false" />
+                    <div id="lab-tok-out" class="lab-chips" aria-live="polite"></div>
+                    <div id="lab-tok-note" class="small text-muted mt-1"></div>
+
+                    <details class="lab-code mt-3">
+                        <summary>Show the code <span class="text-muted">(CharTokenizer.cs)</span></summary>
+                        <pre class="lab-pre small border rounded p-2 mb-0"><code>// The vocabulary is every distinct character, sorted. The position in the list is the id.
+Vocabulary = text.Distinct().Order().ToArray();    // ['\n', ' ', '.', 'a', 'b', 'c', ...]
+
+// "the cat" -> t=22 h=10 e=7 ' '=1 c=5 a=3 t=22   (for the Tiny world text)
+public int[] Encode(string text) { ... }
+public string Decode(IEnumerable&lt;int&gt; ids) => string.Concat(ids.Select(id => Vocabulary[id]));</code></pre>
+                    </details>
+                </div>
+            </section>
+
+            @* ---------------------------------------------------- Step 3 ---------------------------------------------------- *@
+            <section class="lab-step card mb-3" id="step-model" aria-labelledby="step-model-title" hidden>
+                <div class="card-body">
+                    <h2 class="h5 lab-step-title" id="step-model-title"><span class="lab-num">3</span> Build an empty model</h2>
+                    <p>
+                        The model is a machine that takes the tokens so far and outputs a probability for every possible next token.
+                        Its behaviour is set by its <strong>parameters</strong>, plain numbers. A brand-new model starts with
+                        near-random parameters, so it can only guess. Choose how clever its design is; you can build all three and compare them at the bottom of the page.
+                    </p>
+                    <fieldset class="mb-2">
+                        <legend class="visually-hidden">Model design</legend>
+                        <div class="lab-kinds">
+                            <label class="lab-kind border rounded p-2" for="lab-kind-counting">
+                                <input class="form-check-input me-1" type="radio" name="lab-kind" id="lab-kind-counting" value="counting" />
+                                <strong>A. Counting table</strong>
+                                <span class="d-block small text-muted">A tally sheet: "how often did letter B follow letter A?" No neural network at all. It only sees the single previous letter.</span>
+                            </label>
+                            <label class="lab-kind border rounded p-2" for="lab-kind-bigram">
+                                <input class="form-check-input me-1" type="radio" name="lab-kind" id="lab-kind-bigram" value="neuralBigram" />
+                                <strong>B. Neural bigram</strong>
+                                <span class="d-block small text-muted">The same table, but stored as numbers that get nudged downhill. This is what "learning" means: it should end up where counting did.</span>
+                            </label>
+                            <label class="lab-kind border rounded p-2" for="lab-kind-transformer">
+                                <input class="form-check-input me-1" type="radio" name="lab-kind" id="lab-kind-transformer" value="transformer" checked />
+                                <strong>C. Tiny transformer</strong>
+                                <span class="d-block small text-muted">A tiny GPT-style model. Attention lets every letter look back over the last 48 letters, so it can learn words, grammar and facts.</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <button id="lab-build" type="button" class="btn btn-dark btn-sm">Build empty model</button>
+                    <div id="lab-model-msg" class="lab-msg small text-danger mt-2" role="alert"></div>
+                    <div id="lab-model-facts" class="small mt-3" aria-live="polite"></div>
+
+                    <details class="lab-code mt-3">
+                        <summary>Show the code <span class="text-muted">(CountModel.cs, Nets.cs)</span></summary>
+                        <pre class="lab-pre small border rounded p-2 mb-2"><code>// A. Counting table: chance that `next` follows `previous` (+1 so nothing is ever impossible)
+(_counts[previous, next] + 1) / (_rowTotals[previous] + _vocab)</code></pre>
+                        <pre class="lab-pre small border rounded p-2 mb-2"><code>// B. Neural bigram: a table of learnable scores, one row per previous token
+_table = Embedding(vocab, vocab);
+public override Tensor forward(Tensor tokens) => _table.forward(tokens);</code></pre>
+                        <pre class="lab-pre small border rounded p-2 mb-0"><code>// C. Tiny transformer: a stack of blocks, each does "look back" then "think"
+x = x + Attend(_norm1.forward(x));                                          // look back at earlier tokens
+return x + _contract.forward(F.gelu(_expand.forward(_norm2.forward(x))));   // think about what it found
+
+// inside Attend: who should I listen to?
+var scores = q.matmul(k.transpose(-2, -1)) / Math.Sqrt(headSize);           // does my question match their key?
+scores = scores.masked_fill(..., float.NegativeInfinity);                   // never look at the future
+var attention = F.softmax(scores, -1);                                      // turn scores into "how much I listen"</code></pre>
+                    </details>
+                </div>
+            </section>
+
+            @* ---------------------------------------------------- Step 4 ---------------------------------------------------- *@
+            <section class="lab-step card mb-3" id="step-teach" aria-labelledby="step-teach-title" hidden>
+                <div class="card-body">
+                    <h2 class="h5 lab-step-title" id="step-teach-title"><span class="lab-num">4</span> Teach it</h2>
+                    <p class="mb-2">
+                        Learning is a loop, and each pass is called a <strong>step</strong>:
+                    </p>
+                    <ol class="lab-loop small">
+                        <li><strong>Guess.</strong> Show it a few snippets of text and ask for the next letter at every position.</li>
+                        <li><strong>Score.</strong> Compare with the real next letter. The score is the <strong>loss</strong>: how surprised the model was by the truth. Lower is better.</li>
+                        <li><strong>Blame.</strong> Work out, for every number inside the model, whether raising or lowering it would have reduced the loss (backpropagation).</li>
+                        <li><strong>Nudge.</strong> Move every number a tiny bit in the helpful direction (the optimiser). Then repeat.</li>
+                    </ol>
+                    <p class="small text-muted">
+                        Click the buttons below and watch the loss fall, the writing improve and the quiz score climb. A pure random guesser scores a loss of ln(number of tokens); that is the grey reference line on the chart.
+                    </p>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2" id="lab-teach-controls">
+                        <span id="lab-teach-buttons" class="d-inline-flex flex-wrap gap-2"></span>
+                        <button id="lab-auto" type="button" class="btn btn-dark btn-sm"></button>
+                        <button id="lab-stop" type="button" class="btn btn-outline-secondary btn-sm" hidden>Stop</button>
+                        <span id="lab-teach-status" class="small text-muted" aria-live="polite"></span>
+                    </div>
+                    <div id="lab-teach-msg" class="lab-msg small text-danger mb-2" role="alert"></div>
+
+                    <div id="lab-metrics" class="lab-metrics mb-3" aria-live="polite"></div>
+
+                    <div class="row g-3">
+                        <div class="col-lg-7">
+                            <h3 class="h6 mb-1">The loss curve <span class="text-muted fw-normal">(falling = learning)</span></h3>
+                            <div id="lab-legend" class="lab-legend small mb-1"></div>
+                            <div class="lab-chart-wrap">
+                                <svg id="lab-chart" class="lab-chart" viewBox="0 0 700 300" role="group" tabindex="0" aria-label="Loss chart"></svg>
+                            </div>
+                            <button id="lab-chart-toggle" type="button" class="btn btn-link btn-sm p-0 mt-1" aria-expanded="false">Show as table</button>
+                            <div id="lab-chart-table" class="lab-scroll mt-1" hidden></div>
+                        </div>
+                        <div class="col-lg-5">
+                            <h3 class="h6 mb-1">Peek inside: what does it expect next?</h3>
+                            <label for="lab-probe-input" class="form-label small mb-1">After this text, which letter will come next?</label>
+                            <input id="lab-probe-input" class="form-control form-control-sm mb-1" type="text" maxlength="200" autocomplete="off" spellcheck="false" />
+                            <div id="lab-probe-msg" class="lab-msg small text-danger" role="alert"></div>
+                            <div class="small text-muted mb-1">What the model actually sees (it has a short memory, and starts every text with a new-line):</div>
+                            <div id="lab-probe-tokens" class="lab-chips mb-2"></div>
+                            <div class="small text-muted mb-1">Its odds for the next letter (top 8):</div>
+                            <div id="lab-probe-bars" class="lab-bars" aria-live="polite"></div>
+                            <div id="lab-attn-wrap" hidden class="mt-3">
+                                <div class="d-flex justify-content-between align-items-baseline gap-2">
+                                    <span class="small text-muted">Attention: how much the last letter listens to each earlier letter (darker = more)</span>
+                                    <label class="visually-hidden" for="lab-attn-layer">Transformer block</label>
+                                    <select id="lab-attn-layer" class="form-select form-select-sm lab-attn-select"></select>
+                                </div>
+                                <div id="lab-attn" class="lab-chips mt-1"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="lab-table-wrap" hidden class="mt-3">
+                        <h3 class="h6 mb-1">The table it has learned</h3>
+                        <p class="small text-muted mb-1">
+                            Each row is a previous letter, each column the next letter; darker means "more likely".
+                            Hover a square to read it. Watch it start almost flat and sharpen while you teach, and compare the counting table with the neural one.
+                        </p>
+                        <div id="lab-table" class="lab-table" role="img" aria-label="Heat map of how likely each letter is to follow each other letter"></div>
+                    </div>
+
+                    <h3 class="h6 mt-3 mb-1">What it writes as it learns <span class="text-muted fw-normal">(same random seed each time, so you see the model change, not the dice)</span></h3>
+                    <div id="lab-samples" class="lab-samples" aria-live="polite"></div>
+
+                    <details class="lab-code mt-3">
+                        <summary>Show the code <span class="text-muted">(TorchModel.Train)</span></summary>
+                        <pre class="lab-pre small border rounded p-2 mb-0"><code>for (var s = 0; s &lt; steps; s++)
+{
+    var (x, y) = NextBatch();                                                  // random text windows, and the true next token at every position
+    var logits = _net.forward(x);                                              // 1. guess
+    var loss = F.cross_entropy(logits.reshape(-1, _vocab), y.reshape(-1));     // 2. score: how surprised was it by the truth?
+    _optimizer.zero_grad();
+    loss.backward();                                                           // 3. blame: which way should every number move?
+    _optimizer.step();                                                         // 4. nudge them a little (Adam)
+}</code></pre>
+                    </details>
+                </div>
+            </section>
+
+            @* ---------------------------------------------------- Step 5 ---------------------------------------------------- *@
+            <section class="lab-step card mb-3" id="step-test" aria-labelledby="step-test-title" hidden>
+                <div class="card-body">
+                    <h2 class="h5 lab-step-title" id="step-test-title"><span class="lab-num">5</span> Test it</h2>
+
+                    <h3 class="h6">Ask it to write</h3>
+                    <p class="small text-muted mb-2">
+                        Writing is the next-letter game played over and over: guess the odds, pick a letter, add it, repeat.
+                        <strong>Temperature</strong> sets how adventurous the pick is: 0 always takes the most likely letter (safe, repetitive); higher takes more risks (more variety, more mistakes).
+                        Each run uses a new random seed, so click it several times.
+                    </p>
+                    <div class="row g-2 align-items-end mb-2">
+                        <div class="col-md-6">
+                            <label for="lab-gen-prompt" class="form-label small mb-1">Start it off with</label>
+                            <input id="lab-gen-prompt" class="form-control form-control-sm" type="text" maxlength="200" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="lab-temp" class="form-label small mb-1">Temperature <output id="lab-temp-out" for="lab-temp">0.8</output></label>
+                            <input id="lab-temp" class="form-range" type="range" min="0" max="1.5" step="0.1" value="0.8" />
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label for="lab-len" class="form-label small mb-1">Length</label>
+                            <select id="lab-len" class="form-select form-select-sm">
+                                <option value="60">60 letters</option>
+                                <option value="120" selected>120 letters</option>
+                                <option value="240">240 letters</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1 d-grid">
+                            <button id="lab-generate" type="button" class="btn btn-dark btn-sm">Write</button>
+                        </div>
+                    </div>
+                    <div id="lab-gen-msg" class="lab-msg small text-danger mb-1" role="alert"></div>
+                    <pre id="lab-gen-out" class="lab-pre lab-output border rounded p-2 mb-3" aria-live="polite" hidden></pre>
+
+                    <div id="lab-exam" class="mb-3">
+                        <h3 class="h6">The exam it never studied for</h3>
+                        <p class="small mb-0" id="lab-exam-text"></p>
+                    </div>
+
+                    <div id="lab-quiz-wrap" hidden>
+                        <h3 class="h6">Fact quiz <span id="lab-quiz-score" class="text-muted fw-normal"></span></h3>
+                        <p class="small text-muted mb-1">
+                            The Tiny world text states 30 facts (where each animal lives, what it eats, what sound it makes). We ask 12 of them, take the model's single most likely
+                            completion for each, and check the answer. A model that only learned letter pairs cannot do this; one that learned to look back can.
+                        </p>
+                        <div class="lab-scroll"><table class="table table-sm small align-middle mb-0" id="lab-quiz"></table></div>
+                    </div>
+
+                    <details class="lab-code mt-3">
+                        <summary>Show the code <span class="text-muted">(TextGenerator.cs)</span></summary>
+                        <pre class="lab-pre small border rounded p-2 mb-0"><code>for (var i = 0; i &lt; maxNewTokens; i++)
+{
+    var probabilities = model.NextTokenProbabilities(window.ToArray());   // predict
+    var next = Pick(probabilities, temperature, topK, random);            // choose one (temperature reshapes the odds)
+    context.Add(next);                                                    // add it to the text, then repeat
+}
+
+// temperature: p ^ (1 / temperature), then renormalise
+weights[i] = Math.Pow(Math.Max(probabilities[order[i]], 1e-12), 1.0 / temperature);</code></pre>
+                    </details>
+                </div>
+            </section>
+
+            @* ---------------------------------------------------- Step 6 ---------------------------------------------------- *@
+            <section class="lab-step card mb-3" id="step-compare" aria-labelledby="step-compare-title" hidden>
+                <div class="card-body">
+                    <h2 class="h5 lab-step-title" id="step-compare-title"><span class="lab-num">6</span> Compare your experiments</h2>
+                    <p class="small text-muted">
+                        Every model you build here is listed (the server keeps the newest six). Build the other designs on the same text, teach them, and compare. Things to look for:
+                        the counting table and the neural bigram end at almost the same loss, because they learn the same thing;
+                        the transformer goes far lower because it can use more than one previous letter; and only the transformer passes the fact quiz.
+                        Validation loss is the fair score (it uses text nobody learned from). Perplexity is the same score in friendlier units:
+                        "as unsure as choosing between this many equally likely letters".
+                    </p>
+                    <div class="lab-scroll">
+                        <table class="table table-sm small align-middle mb-0">
+                            <thead>
+                                <tr><th scope="col">Model</th><th scope="col">Text</th><th scope="col" class="text-end">Steps</th><th scope="col" class="text-end">Parameters</th><th scope="col" class="text-end">Validation loss</th><th scope="col" class="text-end">Perplexity</th><th scope="col" class="text-end">Fact quiz</th></tr>
+                            </thead>
+                            <tbody id="lab-experiments"></tbody>
+                        </table>
+                    </div>
+
+                    <details class="lab-code mt-3">
+                        <summary>Where the code lives</summary>
+                        <div class="small mt-2">
+                            <p class="mb-1">Everything model-related is the small class library <code>AnthropicCertification.MiniLlm</code> (about 700 lines, mostly comments). The API only wraps it in endpoints.</p>
+                            <ul class="mb-0">
+                                <li><code>Data/TinyWorld.cs</code> &ndash; generates the built-in text and the quiz</li>
+                                <li><code>Data/CharTokenizer.cs</code>, <code>Data/TextData.cs</code> &ndash; tokens and the 90/10 split</li>
+                                <li><code>Models/CountModel.cs</code> &ndash; model A (pure C#)</li>
+                                <li><code>Models/Nets.cs</code> &ndash; the networks of B and C written with TorchSharp (<code>BigramNet</code>, <code>Block</code>, <code>GptNet</code>)</li>
+                                <li><code>Models/TorchModel.cs</code> &ndash; the training loop, loss on the held-out text, inspection</li>
+                                <li><code>Models/TextGenerator.cs</code> &ndash; writing text and the fact quiz</li>
+                                <li><code>AnthropicCertification.API/LlmLab/</code> and <code>Controllers/LlmLabController.cs</code> &ndash; the HTTP endpoints this page calls</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    @* ===================================================== CHAT WITH CLAUDE ===================================================== *@
+    <div class="tab-pane fade" id="pane-chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0">
+        <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-2">
+            <p class="text-muted small mb-0">
+                Chat with Claude on your signed-in account, using the model chosen in the nav bar. Each message counts against your Claude usage.
+                Claude keeps no memory between calls, so the whole conversation is sent again with every message.
+            </p>
+            <button id="chat-new" type="button" class="btn btn-sm btn-outline-secondary">New chat</button>
+        </div>
+
+        <details class="small mb-2">
+            <summary class="text-muted">System prompt</summary>
+            <label for="chat-system" class="visually-hidden">System prompt</label>
+            <textarea id="chat-system" class="form-control form-control-sm mt-1" rows="2" maxlength="2000">You are a helpful assistant. Be clear and concise.</textarea>
+            <div class="form-text">Sets how Claude behaves for the rest of this chat. Changing it applies from your next message.</div>
+        </details>
+
+        <div id="chat-log" class="chat-log border rounded p-3 mb-2" aria-live="polite">
+            <div id="chat-empty" class="text-muted small">Ask anything. Enter sends, Shift+Enter adds a new line.</div>
+        </div>
+
+        <form id="chat-form" class="d-flex gap-2 align-items-end">
+            <label for="chat-input" class="visually-hidden">Message</label>
+            <textarea id="chat-input" class="form-control" rows="2" maxlength="8000" placeholder="Message Claude..." required></textarea>
+            <button id="chat-send" type="submit" class="btn btn-dark">Send</button>
+        </form>
+        <div id="chat-status" class="small text-muted mt-1" aria-live="polite"></div>
+    </div>
+</div>
+
+<div id="lab-tip" class="lab-tip" role="tooltip" hidden></div>
+
+@section Scripts {
+    <script src="~/js/llm.js" asp-append-version="true"></script>
+    <script src="~/js/llm-lab.js" asp-append-version="true"></script>
+}

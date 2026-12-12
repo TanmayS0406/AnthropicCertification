@@ -1,0 +1,93 @@
+﻿@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var antiforgeryToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="request-verification-token" content="@antiforgeryToken" />
+    <title>@ViewData["Title"] - AnthopicCertification.UI</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AnthopicCertification.UI.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Llm" asp-action="Index">AnthopicCertification.UI</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Llm" asp-action="Index">LLM</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Architect" asp-action="Index">Architect Foundation</a>
+                        </li>
+                    </ul>
+                    <div id="claude-nav" class="d-flex align-items-center gap-2 flex-wrap">
+                        <span id="claude-account" class="small text-muted text-nowrap" aria-live="polite">Checking Claude...</span>
+                        <label for="claude-model" class="visually-hidden">Claude model</label>
+                        <select id="claude-model" class="form-select form-select-sm claude-model-select" disabled>
+                            <option value="">Model</option>
+                        </select>
+                        <button id="claude-auth-btn" type="button" class="btn btn-sm btn-dark text-nowrap" disabled>Login with Claude</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - AnthopicCertification.UI
+        </div>
+    </footer>
+    <div class="modal fade" id="claude-login-modal" tabindex="-1" aria-labelledby="claude-login-title" aria-hidden="true"
+         data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="claude-login-title">Login with Claude</h5>
+                </div>
+                <div class="modal-body">
+                    <p id="claude-login-message" class="mb-2" aria-live="polite"></p>
+                    <p id="claude-login-link-row" class="mb-3" hidden>
+                        <a id="claude-login-link" href="#" target="_blank" rel="noopener noreferrer">Open the Claude sign-in page</a>
+                    </p>
+                    <form id="claude-login-code-form" class="mb-0" hidden>
+                        <label for="claude-login-code" class="form-label small">
+                            If the page shows a code instead of returning here, paste it:
+                        </label>
+                        <div class="input-group input-group-sm">
+                            <input id="claude-login-code" class="form-control" type="text" autocomplete="off" spellcheck="false" maxlength="2048" />
+                            <button class="btn btn-outline-dark" type="submit">Submit code</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button id="claude-login-cancel" type="button" class="btn btn-outline-secondary btn-sm">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/claude-auth.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
